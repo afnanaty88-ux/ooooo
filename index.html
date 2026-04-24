@@ -1,0 +1,1072 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نظام الحجز - Reservation System</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-dark: #0a1628;
+            --primary-blue: #1a365d;
+            --secondary-blue: #2c5282;
+            --accent-blue: #3182ce;
+            --light-blue: #4299e1;
+            --text-light: #e2e8f0;
+            --text-muted: #a0aec0;
+            --success: #48bb78;
+            --warning: #ed8936;
+            --danger: #fc8181;
+            --border-color: #2d3748;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Cairo', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary-blue) 100%);
+            min-height: 100vh;
+            color: var(--text-light);
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Header */
+        header {
+            text-align: center;
+            padding: 30px 0;
+            border-bottom: 2px solid var(--border-color);
+            margin-bottom: 30px;
+        }
+
+        header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            background: linear-gradient(90deg, #63b3ed, #90cdf4);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        header p {
+            color: var(--text-muted);
+            font-size: 1.1rem;
+        }
+
+        /* Admin Login */
+        .admin-section {
+            background: rgba(26, 54, 93, 0.5);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 30px;
+            border: 1px solid var(--border-color);
+        }
+
+        .admin-toggle {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            padding: 10px;
+            border-radius: 8px;
+            transition: background 0.3s;
+        }
+
+        .admin-toggle:hover {
+            background: rgba(255,255,255,0.05);
+        }
+
+        .admin-toggle input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+        }
+
+        .admin-login {
+            display: none;
+            margin-top: 15px;
+            padding: 20px;
+            background: rgba(0,0,0,0.3);
+            border-radius: 10px;
+        }
+
+        .admin-login.active {
+            display: block;
+        }
+
+        .admin-login input {
+            width: 100%;
+            max-width: 300px;
+            padding: 12px 15px;
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            background: var(--primary-dark);
+            color: var(--text-light);
+            font-size: 1rem;
+            margin-bottom: 10px;
+        }
+
+        .admin-login button {
+            padding: 12px 25px;
+            background: var(--accent-blue);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: background 0.3s;
+        }
+
+        .admin-login button:hover {
+            background: var(--light-blue);
+        }
+
+        .admin-badge {
+            display: none;
+            background: var(--success);
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+        }
+
+        .admin-badge.active {
+            display: inline-block;
+        }
+
+        /* Calendar Section */
+        .calendar-section {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        @media (max-width: 900px) {
+            .calendar-section {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .calendar-card {
+            background: rgba(26, 54, 93, 0.5);
+            border-radius: 15px;
+            padding: 25px;
+            border: 1px solid var(--border-color);
+        }
+
+        .calendar-card h2 {
+            text-align: center;
+            margin-bottom: 20px;
+            color: var(--light-blue);
+            font-size: 1.5rem;
+        }
+
+        .calendar-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .calendar-header button {
+            background: var(--secondary-blue);
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .calendar-header button:hover {
+            background: var(--accent-blue);
+        }
+
+        .calendar-header h3 {
+            font-size: 1.2rem;
+        }
+
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 5px;
+        }
+
+        .calendar-day-header {
+            text-align: center;
+            padding: 10px;
+            background: var(--secondary-blue);
+            border-radius: 5px;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .calendar-day {
+            padding: 10px 5px;
+            text-align: center;
+            background: rgba(0,0,0,0.2);
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 0.9rem;
+            min-height: 50px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .calendar-day:hover:not(.empty):not(.disabled) {
+            background: var(--accent-blue);
+            transform: scale(1.05);
+        }
+
+        .calendar-day.selected {
+            background: var(--accent-blue);
+            border: 2px solid var(--light-blue);
+        }
+
+        .calendar-day.disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+
+        .calendar-day.empty {
+            background: transparent;
+            cursor: default;
+        }
+
+        .calendar-day.booked {
+            background: rgba(252, 129, 129, 0.3);
+            border: 1px solid var(--danger);
+        }
+
+        .calendar-day.has-slots {
+            background: rgba(72, 187, 120, 0.2);
+            border: 1px solid var(--success);
+        }
+
+        .day-hijri {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-top: 5px;
+        }
+
+        /* Time Slots */
+        .time-slots-section {
+            background: rgba(26, 54, 93, 0.5);
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 30px;
+            border: 1px solid var(--border-color);
+        }
+
+        .time-slots-section h2 {
+            text-align: center;
+            margin-bottom: 20px;
+            color: var(--light-blue);
+        }
+
+        .selected-date-display {
+            text-align: center;
+            margin-bottom: 20px;
+            padding: 15px;
+            background: rgba(0,0,0,0.3);
+            border-radius: 10px;
+        }
+
+        .time-slots-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+            gap: 10px;
+        }
+
+        .time-slot {
+            padding: 15px;
+            text-align: center;
+            background: var(--secondary-blue);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 2px solid transparent;
+        }
+
+        .time-slot:hover:not(.booked):not(.disabled) {
+            background: var(--accent-blue);
+            transform: translateY(-3px);
+        }
+
+        .time-slot.selected {
+            background: var(--accent-blue);
+            border-color: var(--light-blue);
+        }
+
+        .time-slot.booked {
+            background: rgba(252, 129, 129, 0.3);
+            cursor: not-allowed;
+            opacity: 0.7;
+        }
+
+        .time-slot.booked::after {
+            content: ' محجوز';
+            font-size: 0.8rem;
+            color: var(--danger);
+        }
+
+        /* Booking Form */
+        .booking-form {
+            background: rgba(26, 54, 93, 0.5);
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 30px;
+            border: 1px solid var(--border-color);
+        }
+
+        .booking-form h2 {
+            text-align: center;
+            margin-bottom: 25px;
+            color: var(--light-blue);
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--text-light);
+        }
+
+        .form-group label span {
+            color: var(--text-muted);
+            font-weight: 400;
+        }
+
+        .form-group input {
+            width: 100%;
+            max-width: 400px;
+            padding: 12px 15px;
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            background: var(--primary-dark);
+            color: var(--text-light);
+            font-size: 1rem;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: var(--accent-blue);
+        }
+
+        .form-group input::placeholder {
+            color: var(--text-muted);
+        }
+
+        .submit-btn {
+            width: 100%;
+            max-width: 400px;
+            padding: 15px;
+            background: linear-gradient(90deg, var(--accent-blue), var(--light-blue));
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1.1rem;
+            font-weight: 700;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(49, 130, 206, 0.4);
+        }
+
+        .submit-btn:disabled {
+            background: var(--text-muted);
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        /* Admin Bookings View */
+        .admin-bookings {
+            display: none;
+            background: rgba(26, 54, 93, 0.5);
+            border-radius: 15px;
+            padding: 25px;
+            border: 1px solid var(--border-color);
+        }
+
+        .admin-bookings.active {
+            display: block;
+        }
+
+        .admin-bookings h2 {
+            text-align: center;
+            margin-bottom: 20px;
+            color: var(--light-blue);
+        }
+
+        .bookings-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        .bookings-table th,
+        .bookings-table td {
+            padding: 12px;
+            text-align: center;
+            border: 1px solid var(--border-color);
+        }
+
+        .bookings-table th {
+            background: var(--secondary-blue);
+            font-weight: 600;
+        }
+
+        .bookings-table tr:nth-child(even) {
+            background: rgba(0,0,0,0.2);
+        }
+
+        .bookings-table tr:hover {
+            background: rgba(49, 130, 206, 0.2);
+        }
+
+        .delete-btn {
+            background: var(--danger);
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 0.9rem;
+        }
+
+        .delete-btn:hover {
+            background: #e53e3e;
+        }
+
+        /* Success Message */
+        .success-message {
+            display: none;
+            background: rgba(72, 187, 120, 0.2);
+            border: 2px solid var(--success);
+            border-radius: 10px;
+            padding: 20px;
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .success-message.active {
+            display: block;
+        }
+
+        .success-message h3 {
+            color: var(--success);
+            margin-bottom: 10px;
+        }
+
+        /* Legend */
+        .legend {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .legend-color {
+            width: 20px;
+            height: 20px;
+            border-radius: 4px;
+        }
+
+        .legend-color.available {
+            background: rgba(72, 187, 120, 0.5);
+            border: 1px solid var(--success);
+        }
+
+        .legend-color.booked {
+            background: rgba(252, 129, 129, 0.5);
+            border: 1px solid var(--danger);
+        }
+
+        .legend-color.selected {
+            background: var(--accent-blue);
+            border: 2px solid var(--light-blue);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            header h1 {
+                font-size: 1.8rem;
+            }
+
+            .container {
+                padding: 10px;
+            }
+
+            .calendar-card {
+                padding: 15px;
+            }
+
+            .calendar-day {
+                padding: 5px;
+                font-size: 0.8rem;
+                min-height: 40px;
+            }
+
+            .day-hijri {
+                font-size: 0.7rem;
+            }
+
+            .time-slots-grid {
+                grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+            }
+
+            .bookings-table {
+                font-size: 0.9rem;
+            }
+
+            .bookings-table th,
+            .bookings-table td {
+                padding: 8px 5px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            header h1 {
+                font-size: 1.5rem;
+            }
+
+            .calendar-grid {
+                gap: 3px;
+            }
+
+            .calendar-day-header {
+                font-size: 0.75rem;
+                padding: 5px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>نظام الحجز الإلكتروني</h1>
+            <p>Electronic Reservation System</p>
+        </header>
+
+        <!-- Admin Section -->
+        <div class="admin-section">
+            <label class="admin-toggle">
+                <input type="checkbox" id="adminToggle" onchange="toggleAdminLogin()">
+                <span>تسجيل الدخول كمسؤول / Admin Login</span>
+                <span class="admin-badge" id="adminBadge">مسؤول - Admin</span>
+            </label>
+            <div class="admin-login" id="adminLogin">
+                <input type="password" id="adminPassword" placeholder="كلمة المرور / Password">
+                <button onclick="loginAdmin()">دخول / Login</button>
+                <p id="loginError" style="color: var(--danger); margin-top: 10px; display: none;">كلمة المرور incorrect / Wrong password</p>
+            </div>
+        </div>
+
+        <!-- Legend -->
+        <div class="legend">
+            <div class="legend-item">
+                <div class="legend-color available"></div>
+                <span>متاح / Available</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color booked"></div>
+                <span>محجوز / Booked</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color selected"></div>
+                <span>محدد / Selected</span>
+            </div>
+        </div>
+
+        <!-- Calendar Section -->
+        <div class="calendar-section">
+            <!-- Gregorian Calendar -->
+            <div class="calendar-card">
+                <h2>التقويم الميلادي / Gregorian</h2>
+                <div class="calendar-header">
+                    <button onclick="changeMonth(-1)">&#10094;</button>
+                    <h3 id="gregorianMonth">Month Year</h3>
+                    <button onclick="changeMonth(1)">&#10095;</button>
+                </div>
+                <div class="calendar-grid" id="gregorianCalendar"></div>
+            </div>
+
+            <!-- Hijri Calendar -->
+            <div class="calendar-card">
+                <h2>التقويم الهجري / Hijri</h2>
+                <div class="calendar-header">
+                    <button onclick="changeHijriMonth(-1)">&#10094;</button>
+                    <h3 id="hijriMonth">Month Year</h3>
+                    <button onclick="changeHijriMonth(1)">&#10095;</button>
+                </div>
+                <div class="calendar-grid" id="hijriCalendar"></div>
+            </div>
+        </div>
+
+        <!-- Time Slots -->
+        <div class="time-slots-section">
+            <h2>الأوقات المتاحة / Available Times</h2>
+            <div class="selected-date-display" id="selectedDateDisplay">
+                يرجى اختيار التاريخ / Please select a date
+            </div>
+            <div class="time-slots-grid" id="timeSlots"></div>
+        </div>
+
+        <!-- Booking Form -->
+        <div class="booking-form">
+            <h2>حجز موعد / Book an Appointment</h2>
+            <div class="form-group">
+                <label>الاسم / Name <span>(مطلوب / required)</span></label>
+                <input type="text" id="userName" placeholder="أدخل اسمك / Enter your name">
+            </div>
+            <div class="form-group">
+                <label>عدد النسخ / Number of Copies <span>(اختياري / optional)</span></label>
+                <input type="number" id="copies" placeholder="أدخل عدد النسخ / Enter number of copies" min="0">
+            </div>
+            <button class="submit-btn" id="submitBtn" onclick="submitBooking()" disabled>حجز / Book Now</button>
+        </div>
+
+        <!-- Success Message -->
+        <div class="success-message" id="successMessage">
+            <h3>✅ تم الحجز بنجاح / Booking Successful</h3>
+            <p id="successDetails"></p>
+        </div>
+
+        <!-- Admin Bookings View -->
+        <div class="admin-bookings" id="adminBookings">
+            <h2>جميع الحجوزات / All Bookings</h2>
+            <table class="bookings-table" id="bookingsTable">
+                <thead>
+                    <tr>
+                        <th>التاريخ / Date</th>
+                        <th>الوقت / Time</th>
+                        <th>الاسم / Name</th>
+                        <th>النسخ / Copies</th>
+                        <th>حذف / Delete</th>
+                    </tr>
+                </thead>
+                <tbody id="bookingsTableBody"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        // Global Variables
+        let currentGregorianDate = new Date();
+        let currentHijriDate = { year: 1446, month: 9 };
+        let selectedDate = null;
+        let selectedTime = null;
+        let isAdmin = false;
+        let adminPassword = "admin123";
+        let bookings = JSON.parse(localStorage.getItem('bookings')) || [];
+
+        // Hijri month names
+        const hijriMonths = [
+            "محرم", "صفر", "ربيع الأول", "ربيع الثاني", "جمادى الأولى", "جمادى الثانية",
+            "رجب", "شعبان", "رمضان", "شوال", "ذو القعدة", "ذو الحجة"
+        ];
+
+        const hijriMonthsEn = [
+            "Muharram", "Safar", "Rabi' I", "Rabi' II", "Jumada I", "Jumada II",
+            "Rajab", "Sha'ban", "Ramadan", "Shawwal", "Dhu al-Qidah", "Dhu al-Hijjah"
+        ];
+
+        // Day names
+        const dayNames = ["أحد", "إثنين", "ثلاثاء", "أربعاء", "خميس", "جمعة", "سبت"];
+        const dayNamesEn = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+
+        // Time slots from 8:30 to 14:00 every 30 minutes
+        const timeSlots = [
+            "08:30", "09:00", "09:30", "10:00", "10:30", "11:00",
+            "11:30", "12:00", "12:30", "13:00", "13:30", "14:00"
+        ];
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            renderGregorianCalendar();
+            renderHijriCalendar();
+            renderTimeSlots();
+            if (isAdmin) {
+                loadAdminBookings();
+            }
+        });
+
+        // Calculate Hijri date (approximate)
+        function getHijriDate(gregorianDate) {
+            const start = new Date(622, 0, 1); // Start of Hijri
+            const diff = gregorianDate - start;
+            const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+            const hijriYear = Math.floor(days / 354.367) + 1;
+            const dayOfYear = days % 354;
+            const hijriMonth = Math.floor(dayOfYear / 29.5) + 1;
+            const hijriDay = (dayOfYear % 29.5) + 1;
+            return { year: hijriYear, month: hijriMonth, day: Math.floor(hijriDay) };
+        }
+
+        // Render Gregorian Calendar
+        function renderGregorianCalendar() {
+            const year = currentGregorianDate.getFullYear();
+            const month = currentGregorianDate.getMonth();
+            
+            const monthNames = ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو",
+                "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"];
+            const monthNamesEn = ["January", "February", "March", "April", "May", "June",
+                "July", "August", "September", "October", "November", "December"];
+            
+            document.getElementById('gregorianMonth').textContent = 
+                `${monthNames[month]} ${year} / ${monthNamesEn[month]} ${year}`;
+
+            const firstDay = new Date(year, month, 1);
+            const lastDay = new Date(year, month + 1, 0);
+            const startDay = firstDay.getDay();
+            const totalDays = lastDay.getDate();
+
+            let html = '';
+            dayNames.forEach((day, i) => {
+                html += `<div class="calendar-day-header">${day} / ${dayNamesEn[i]}</div>`;
+            });
+
+            // Empty cells before first day
+            for (let i = 0; i < startDay; i++) {
+                html += '<div class="calendar-day empty"></div>';
+            }
+
+            // Days
+            for (let day = 1; day <= totalDays; day++) {
+                const date = new Date(year, month, day);
+                const dayOfWeek = date.getDay();
+                const hijriDate = getHijriDate(date);
+                
+                // Only Sunday (0), Monday (1), Tuesday (2) are allowed
+                const isAllowed = dayOfWeek === 0 || dayOfWeek === 1 || dayOfWeek === 2;
+                const isPast = date < new Date().setHours(0, 0, 0, 0);
+                const hasBookings = bookings.some(b => {
+                    const bDate = new Date(b.date);
+                    return bDate.toDateString() === date.toDateString();
+                });
+
+                let classes = 'calendar-day';
+                if (!isAllowed || isPast) classes += ' disabled';
+                if (selectedDate && selectedDate.toDateString() === date.toDateString()) classes += ' selected';
+                if (hasBookings && isAllowed && !isPast) classes += ' booked';
+                else if (hasBookings && isAllowed && !isPast) classes += ' has-slots';
+
+                html += `<div class="${classes}" onclick="${isAllowed && !isPast ? `selectDate(${year}, ${month}, ${day})` : ''}">
+                    <div>${day}</div>
+                    <div class="day-hijri">${hijriDate.day} ${hijriMonths[hijriDate.month - 1]}</div>
+                </div>`;
+            }
+
+            document.getElementById('gregorianCalendar').innerHTML = html;
+        }
+
+        // Render Hijri Calendar
+        function renderHijriCalendar() {
+            const { year, month } = currentHijriDate;
+            
+            document.getElementById('hijriMonth').textContent = 
+                `${hijriMonths[month - 1]} ${year} / ${hijriMonthsEn[month - 1]} ${year}`;
+
+            // Calculate approximate days in Hijri month
+            const daysInMonth = 29 + (month % 2);
+            const startDay = new Date(1446, 0, 1);
+            const currentMonthStart = new Date(startDay.getTime() + (month - 1) * 29.5 * 24 * 60 * 60 * 1000);
+            const startDayOfWeek = currentMonthStart.getDay();
+
+            let html = '';
+            dayNamesEn.forEach(day => {
+                html += `<div class="calendar-day-header">${day}</div>`;
+            });
+
+            // Empty cells
+            for (let i = 0; i < startDayOfWeek; i++) {
+                html += '<div class="calendar-day empty"></div>';
+            }
+
+            // Days
+            for (let day = 1; day <= daysInMonth; day++) {
+                const hijriDate = new Date(currentMonthStart.getTime() + (day - 1) * 24 * 60 * 60 * 1000);
+                const dayOfWeek = hijriDate.getDay();
+                const isAllowed = dayOfWeek === 0 || dayOfWeek === 1 || dayOfWeek === 2;
+                const isPast = hijriDate < new Date().setHours(0, 0, 0, 0);
+                const hasBookings = bookings.some(b => {
+                    const bDate = new Date(b.date);
+                    return bDate.toDateString() === hijriDate.toDateString();
+                });
+
+                let classes = 'calendar-day';
+                if (!isAllowed || isPast) classes += ' disabled';
+                if (selectedDate && selectedDate.toDateString() === hijriDate.toDateString()) classes += ' selected';
+                if (hasBookings && isAllowed && !isPast) classes += ' booked';
+                else if (hasBookings && isAllowed && !isPast) classes += ' has-slots';
+
+                html += `<div class="${classes}" onclick="${isAllowed && !isPast ? `selectHijriDate(${year}, ${month}, ${day})` : ''}">
+                    <div>${day}</div>
+                    <div class="day-hijri">${dayNames[dayOfWeek]}</div>
+                </div>`;
+            }
+
+            document.getElementById('hijriCalendar').innerHTML = html;
+        }
+
+        // Change Month
+        function changeMonth(delta) {
+            currentGregorianDate.setMonth(currentGregorianDate.getMonth() + delta);
+            renderGregorianCalendar();
+        }
+
+        function changeHijriMonth(delta) {
+            currentHijriMonth.month += delta;
+            if (currentHijriMonth.month > 12) {
+                currentHijriMonth.month = 1;
+                currentHijriMonth.year++;
+            } else if (currentHijriMonth.month < 1) {
+                currentHijriMonth.month = 12;
+                currentHijriMonth.year--;
+            }
+            renderHijriCalendar();
+        }
+
+        // Select Date
+        function selectDate(year, month, day) {
+            selectedDate = new Date(year, month, day);
+            selectedTime = null;
+            renderGregorianCalendar();
+            renderTimeSlots();
+            updateSelectedDateDisplay();
+            document.getElementById('submitBtn').disabled = true;
+        }
+
+        function selectHijriDate(year, month, day) {
+            const start = new Date(1446, 0, 1);
+            const offset = (month - 1) * 29.5 + (day - 1);
+            selectedDate = new Date(start.getTime() + offset * 24 * 60 * 60 * 1000);
+            selectedTime = null;
+            renderHijriCalendar();
+            renderTimeSlots();
+            updateSelectedDateDisplay();
+            document.getElementById('submitBtn').disabled = true;
+        }
+
+        // Update Selected Date Display
+        function updateSelectedDateDisplay() {
+            if (!selectedDate) {
+                document.getElementById('selectedDateDisplay').textContent = 
+                    'يرجى اختيار التاريخ / Please select a date';
+                return;
+            }
+
+            const hijriDate = getHijriDate(selectedDate);
+            const dayNames = ["الأحد", "الإثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"];
+            const dayNamesEn = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+            const dayOfWeek = selectedDate.getDay();
+            const monthNames = ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو",
+                "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"];
+            const monthNamesEn = ["January", "February", "March", "April", "May", "June",
+                "July", "August", "September", "October", "November", "December"];
+
+            document.getElementById('selectedDateDisplay').innerHTML = `
+                <strong>${dayNames[dayOfWeek]} / ${dayNamesEn[dayOfWeek]}</strong><br>
+                ${selectedDate.getDate()} ${monthNames[selectedDate.getMonth()]} ${selectedDate.getFullYear()} / 
+                ${monthNamesEn[selectedDate.getMonth()]} ${selectedDate.getDate()}, ${selectedDate.getFullYear()}<br>
+                <span style="color: var(--text-muted);">${hijriDate.day} ${hijriMonths[hijriDate.month - 1]} ${hijriDate.year} هجرية</span>
+            `;
+        }
+
+        // Render Time Slots
+        function renderTimeSlots() {
+            const container = document.getElementById('timeSlots');
+            let html = '';
+
+            if (!selectedDate) {
+                container.innerHTML = '<p style="text-align: center; grid-column: 1/-1; color: var(--text-muted);">يرجى اختيار التاريخ أولاً / Please select a date first</p>';
+                return;
+            }
+
+            timeSlots.forEach(time => {
+                const isBooked = bookings.some(b => {
+                    const bDate = new Date(b.date);
+                    return bDate.toDateString() === selectedDate.toDateString() && b.time === time;
+                });
+
+                let classes = 'time-slot';
+                if (isBooked) classes += ' booked';
+                if (selectedTime === time) classes += ' selected';
+
+                html += `<div class="${classes}" onclick="${!isBooked ? 'selectTime(\'' + time + '\')' : ''}">${time}</div>`;
+            });
+
+            container.innerHTML = html;
+        }
+
+        // Select Time
+        function selectTime(time) {
+            selectedTime = time;
+            renderTimeSlots();
+            document.getElementById('submitBtn').disabled = false;
+        }
+
+        // Submit Booking
+        function submitBooking() {
+            const name = document.getElementById('userName').value.trim();
+            const copies = document.getElementById('copies').value;
+
+            if (!name) {
+                alert('يرجى إدخال الاسم / Please enter your name');
+                return;
+            }
+
+            if (!selectedDate || !selectedTime) {
+                alert('يرجى اختيار التاريخ والوقت / Please select date and time');
+                return;
+            }
+
+            // Check if already booked
+            const isAlreadyBooked = bookings.some(b => {
+                const bDate = new Date(b.date);
+                return bDate.toDateString() === selectedDate.toDateString() && b.time === selectedTime;
+            });
+
+            if (isAlreadyBooked) {
+                alert('هذا الموعد محجوز بالفعل / This appointment is already booked');
+                return;
+            }
+
+            const booking = {
+                id: Date.now(),
+                date: selectedDate.toISOString(),
+                time: selectedTime,
+                name: name,
+                copies: copies || 0
+            };
+
+            bookings.push(booking);
+            localStorage.setItem('bookings', JSON.stringify(bookings));
+
+            // Show success message
+            const hijriDate = getHijriDate(selectedDate);
+            document.getElementById('successDetails').innerHTML = `
+                <strong>${name}</strong><br>
+                ${selectedDate.toLocaleDateString('ar-SA')} / ${selectedDate.toLocaleDateString('en-US')}<br>
+                ${selectedTime}<br>
+                ${copies ? `عدد النسخ: ${copies} / Copies: ${copies}` : 'النسخ: غير محدد / Copies: Not specified'}
+            `;
+            document.getElementById('successMessage').classList.add('active');
+
+            // Reset form
+            document.getElementById('userName').value = '';
+            document.getElementById('copies').value = '';
+            selectedTime = null;
+            renderTimeSlots();
+            document.getElementById('submitBtn').disabled = true;
+
+            // Reload admin view if admin
+            if (isAdmin) {
+                loadAdminBookings();
+            }
+
+            // Hide success message after 5 seconds
+            setTimeout(() => {
+                document.getElementById('successMessage').classList.remove('active');
+            }, 8000);
+        }
+
+        // Admin Functions
+        function toggleAdminLogin() {
+            const toggle = document.getElementById('adminToggle');
+            const login = document.getElementById('adminLogin');
+            if (toggle.checked) {
+                login.classList.add('active');
+            } else {
+                login.classList.remove('active');
+                isAdmin = false;
+                document.getElementById('adminBadge').classList.remove('active');
+                document.getElementById('adminBookings').classList.remove('active');
+            }
+        }
+
+        function loginAdmin() {
+            const password = document.getElementById('adminPassword').value;
+            const errorMsg = document.getElementById('loginError');
+            
+            if (password === adminPassword) {
+                isAdmin = true;
+                errorMsg.style.display = 'none';
+                document.getElementById('adminLogin').classList.remove('active');
+                document.getElementById('adminBadge').classList.add('active');
+                document.getElementById('adminBookings').classList.add('active');
+                loadAdminBookings();
+            } else {
+                errorMsg.style.display = 'block';
+            }
+        }
+
+        function loadAdminBookings() {
+            const tbody = document.getElementById('bookingsTableBody');
+            let html = '';
+
+            if (bookings.length === 0) {
+                html = '<tr><td colspan="5" style="text-align: center;">لا توجد حجوزات / No bookings</td></tr>';
+            } else {
+                bookings.sort((a, b) => new Date(b.date) - new Date(a.date));
+                
+                bookings.forEach(booking => {
+                    const date = new Date(booking.date);
+                    const hijriDate = getHijriDate(date);
+                    const monthNames = ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو",
+                        "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"];
+                    
+                    html += `<tr>
+                        <td>${date.getDate()} ${monthNames[date.getMonth()]} ${date.getFullYear()}<br>
+                        <span style="color: var(--text-muted);">${hijriDate.day} ${hijriMonths[hijriDate.month - 1]} ${hijriDate.year} ه</span></td>
+                        <td>${booking.time}</td>
+                        <td>${booking.name}</td>
+                        <td>${booking.copies || '-'}</td>
+                        <td><button class="delete-btn" onclick="deleteBooking(${booking.id})">حذف / Delete</button></td>
+                    </tr>`;
+                });
+            }
+
+            tbody.innerHTML = html;
+        }
+
+        function deleteBooking(id) {
+            if (confirm('هل أنت متأكد من حذف هذا الحجز؟ / Are you sure you want to delete this booking?')) {
+                bookings = bookings.filter(b => b.id !== id);
+                localStorage.setItem('bookings', JSON.stringify(bookings));
+                loadAdminBookings();
+                renderGregorianCalendar();
+                renderHijriCalendar();
+                renderTimeSlots();
+            }
+        }
+    </script>
+</body>
+</html>
